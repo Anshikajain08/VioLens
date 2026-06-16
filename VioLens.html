@@ -1,0 +1,931 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --blue:#2D7DD2;
+  --blue-lt:rgba(45,125,210,0.10);
+  --blue-glow:rgba(45,125,210,0.30);
+  --blue-dk:#1A5BA8;
+  --blue-mid:#4A9EE8;
+  --blue-bright:#60B3FF;
+  --green:#22C55E;
+  --green-lt:rgba(34,197,94,0.12);
+  --amber:#F59E0B;
+  --amber-lt:rgba(245,158,11,0.12);
+  --red:#EF4444;
+  --red-lt:rgba(239,68,68,0.12);
+  --red-glow:rgba(239,68,68,0.25);
+  --purple:#A855F7;
+  --purple-lt:rgba(168,85,247,0.12);
+
+  --bg:#0B0F1A;
+  --bg-card:#111827;
+  --bg-card2:#161E2E;
+  --bg-card3:#1C2537;
+  --border:#1F2D45;
+  --border2:#243148;
+  --text:#E2E8F0;
+  --text-muted:#6B7E99;
+  --text-dim:#3D5070;
+
+  --radius:12px;
+  --radius-sm:8px;
+  --radius-xs:6px;
+
+  --shadow-card:0 1px 3px rgba(0,0,0,0.4),0 0 0 0.5px rgba(255,255,255,0.04);
+  --shadow-glow-blue:0 0 20px rgba(45,125,210,0.20);
+  --shadow-glow-red:0 0 20px rgba(239,68,68,0.20);
+  --transition:all 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes pulse-dot{
+  0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,0.6)}
+  50%{opacity:.8;box-shadow:0 0 0 5px rgba(34,197,94,0)}
+}
+@keyframes shimmer{
+  0%{background-position:-200% 0}
+  100%{background-position:200% 0}
+}
+@keyframes slide-up{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes count-up{
+  from{opacity:0;transform:scale(0.85)}
+  to{opacity:1;transform:scale(1)}
+}
+@keyframes glow-pulse{
+  0%,100%{box-shadow:var(--shadow-card),0 0 0 0 var(--blue-glow)}
+  50%{box-shadow:var(--shadow-card),0 0 18px 4px var(--blue-glow)}
+}
+@keyframes bar-fill{
+  from{width:0}
+}
+@keyframes fade-in{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes scan-line{
+  0%{transform:translateY(-100%);opacity:0}
+  10%{opacity:1}
+  90%{opacity:1}
+  100%{transform:translateY(500%);opacity:0}
+}
+
+/* ── SHELL ── */
+.shell{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 4px 24px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.04);
+  position:relative;
+}
+
+/* ── TOP BAR ── */
+.topbar{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:1rem;
+  padding:14px 20px;
+  background:linear-gradient(135deg,#0D1424 0%,#111827 100%);
+  border-bottom:1px solid var(--border);
+  position:relative;
+  overflow:hidden;
+}
+.topbar::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(45,125,210,0.04) 50%,transparent 100%);
+  animation:shimmer 4s linear infinite;
+  background-size:200% 100%;
+  pointer-events:none;
+}
+
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-dk));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 16px var(--blue-glow);
+  flex-shrink:0;
+}
+.brand-icon svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2}
+.brand-text{}
+.brand-name{
+  font-size:17px;font-weight:700;
+  background:linear-gradient(135deg,var(--blue-bright),var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:-.5px;line-height:1.1;
+}
+.brand-sub{font-size:11px;color:var(--text-muted);margin-top:1px;letter-spacing:.02em}
+
+.cam-row{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+.cam-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:500;
+  padding:5px 10px;
+  border-radius:20px;
+  background:rgba(45,125,210,0.10);
+  color:var(--blue-bright);
+  border:1px solid rgba(45,125,210,0.25);
+  transition:var(--transition);
+  letter-spacing:.02em;
+}
+.cam-pill:hover{background:rgba(45,125,210,0.18);border-color:rgba(45,125,210,0.45)}
+
+.live-badge{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:600;color:var(--green);
+  background:var(--green-lt);
+  border:1px solid rgba(34,197,94,0.25);
+  border-radius:20px;padding:5px 10px;
+  letter-spacing:.04em;
+}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--green);flex-shrink:0;
+  animation:pulse-dot 2s ease-in-out infinite;
+}
+
+.topbar-stats{display:flex;gap:16px;align-items:center}
+.stat-pill{
+  text-align:right;
+  padding:6px 12px;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-xs);
+}
+.stat-pill-val{font-size:18px;font-weight:700;color:var(--blue-bright);line-height:1}
+.stat-pill-lab{font-size:10px;color:var(--text-muted);margin-top:2px;letter-spacing:.03em;text-transform:uppercase}
+
+/* ── NAV ── */
+.nav{
+  display:flex;
+  border-bottom:1px solid var(--border);
+  padding:0 20px;
+  background:var(--bg-card);
+  gap:2px;
+  overflow-x:auto;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  padding:12px 14px;
+  font-size:12px;font-weight:500;
+  font-family:'Inter',sans-serif;
+  background:none;border:none;
+  border-bottom:2px solid transparent;
+  cursor:pointer;
+  color:var(--text-muted);
+  display:flex;align-items:center;gap:6px;
+  white-space:nowrap;
+  transition:var(--transition);
+  letter-spacing:.01em;
+}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.on{
+  color:var(--blue-bright);
+  border-bottom-color:var(--blue);
+  font-weight:600;
+}
+.nav-btn i{font-size:15px}
+
+/* ── BODY ── */
+.body{
+  padding:16px;
+  background:radial-gradient(ellipse at top,#0D1931 0%,var(--bg) 60%);
+  min-height:400px;
+}
+.panel{display:none}.panel.on{display:block;animation:slide-up .25s ease both}
+
+/* ── LAYOUT ── */
+.row{display:flex;gap:10px;margin-bottom:10px;align-items:stretch}
+.col{flex:1;min-width:0}
+
+/* ── CARD ── */
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 16px;
+  box-shadow:var(--shadow-card);
+  position:relative;
+  overflow:hidden;
+  transition:var(--transition);
+}
+.card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.06),transparent);
+}
+.card:hover{border-color:var(--border2)}
+
+.card-title{
+  font-size:10px;font-weight:600;
+  letter-spacing:.08em;
+  color:var(--text-muted);
+  text-transform:uppercase;
+  margin-bottom:12px;
+  display:flex;align-items:center;gap:6px;
+}
+.card-title i{font-size:14px;color:var(--blue-mid)}
+
+/* ── METRICS ── */
+.metric-val{font-size:28px;font-weight:700;letter-spacing:-1px}
+.metric-lab{font-size:11px;color:var(--text-muted);margin-top:2px}
+.metric-accent{color:var(--blue-bright)}
+
+/* ── SCENE BAR ── */
+.scene-bar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.scene-bar select{
+  flex:1;
+  padding:9px 12px;
+  border:1px solid var(--border2);
+  border-radius:var(--radius-sm);
+  background:var(--bg-card2);
+  color:var(--text);
+  font-size:13px;
+  font-family:'Inter',sans-serif;
+  outline:none;
+  transition:var(--transition);
+  cursor:pointer;
+}
+.scene-bar select:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-glow)}
+
+.run-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:9px 18px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-dk));
+  color:#fff;border:none;
+  border-radius:var(--radius-sm);
+  font-size:13px;font-family:'Inter',sans-serif;
+  cursor:pointer;font-weight:600;white-space:nowrap;
+  box-shadow:0 2px 12px var(--blue-glow);
+  transition:var(--transition);
+  position:relative;overflow:hidden;
+}
+.run-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.run-btn:hover{box-shadow:0 4px 20px var(--blue-glow);transform:translateY(-1px)}
+.run-btn:hover::after{opacity:1}
+.run-btn:active{transform:translateY(0)}
+.run-btn.ghost{
+  background:transparent;
+  color:var(--blue-mid);
+  border:1px solid var(--border2);
+  box-shadow:none;
+}
+.run-btn.ghost:hover{background:var(--blue-lt);border-color:rgba(45,125,210,.4);box-shadow:none}
+
+/* ── QUALITY ROW ── */
+.qual-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.qual-cell{
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+  transition:var(--transition);
+}
+.qual-cell:hover{border-color:var(--border2);background:var(--bg-card3)}
+.qual-cell-lab{font-size:10px;color:var(--text-muted);margin-bottom:4px;letter-spacing:.03em;text-transform:uppercase}
+.qual-cell-val{font-size:20px;font-weight:700;color:var(--text)}
+
+/* ── CHIPS ── */
+.chip{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;font-weight:600;
+  padding:3px 9px;border-radius:20px;
+  letter-spacing:.02em;
+}
+.chip-green{background:var(--green-lt);color:var(--green);border:1px solid rgba(34,197,94,0.2)}
+.chip-red{background:var(--red-lt);color:var(--red);border:1px solid rgba(239,68,68,0.2)}
+.chip-amber{background:var(--amber-lt);color:var(--amber);border:1px solid rgba(245,158,11,0.2)}
+.chip-blue{background:var(--blue-lt);color:var(--blue-bright);border:1px solid rgba(45,125,210,0.25)}
+.chip-gray{background:rgba(107,126,153,0.10);color:var(--text-muted);border:1px solid var(--border)}
+.chip-purple{background:var(--purple-lt);color:var(--purple);border:1px solid rgba(168,85,247,0.2)}
+
+/* ── STAGE LIST ── */
+.stage-list{display:flex;flex-direction:column;gap:0}
+.stage{
+  display:grid;grid-template-columns:32px 1fr auto;
+  gap:10px;align-items:center;
+  padding:10px 0;
+  border-bottom:1px solid var(--border);
+  transition:var(--transition);
+  animation:slide-up .2s ease both;
+}
+.stage:last-child{border-bottom:none}
+.stage:hover{background:rgba(255,255,255,0.01);border-radius:var(--radius-xs)}
+
+.stage-num{
+  width:28px;height:28px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;flex-shrink:0;
+}
+.sn-done{
+  background:linear-gradient(135deg,var(--blue),var(--blue-dk));
+  color:#fff;
+  box-shadow:0 2px 8px var(--blue-glow);
+}
+.sn-skip{
+  background:var(--bg-card2);
+  color:var(--text-dim);
+  border:1px solid var(--border);
+}
+
+.stage-body{}
+.stage-name{font-size:13px;font-weight:600;margin-bottom:1px;color:var(--text)}
+.stage-tech{font-size:11px;color:var(--text-muted)}
+.stage-bar{height:3px;border-radius:2px;background:var(--border);margin-top:6px;overflow:hidden}
+.stage-fill{
+  height:3px;border-radius:2px;
+  background:linear-gradient(90deg,var(--blue),var(--blue-mid));
+  animation:bar-fill .6s ease both;
+  box-shadow:0 0 6px var(--blue-glow);
+}
+.stage-ms{font-size:12px;font-weight:600;color:var(--text-muted);white-space:nowrap}
+
+/* ── VIOLATION GRID ── */
+.vio-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vio-item{
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+  transition:var(--transition);
+  animation:fade-in .3s ease both;
+}
+.vio-item:hover{border-color:var(--border2)}
+.vio-item.flagged{
+  background:rgba(239,68,68,0.06);
+  border:1px solid rgba(239,68,68,0.30);
+  box-shadow:0 0 16px rgba(239,68,68,0.10);
+}
+.vio-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.vio-name{font-size:12px;font-weight:600;color:var(--text)}
+
+.conf-track{height:5px;border-radius:3px;background:var(--border);overflow:hidden}
+.conf-fill{
+  height:5px;border-radius:3px;
+  animation:bar-fill .5s ease both;
+  box-shadow:0 0 5px currentColor;
+}
+.conf-meta{display:flex;justify-content:space-between;margin-top:4px}
+.conf-pct{font-size:10px;color:var(--text-muted);font-weight:500}
+
+/* ── OCR ── */
+.ocr-layer-card{
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px 14px;
+  margin-bottom:6px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg-card2);
+  transition:var(--transition);
+  animation:slide-up .2s ease both;
+}
+.ocr-layer-card:hover{border-color:var(--border2)}
+.ocr-layer-card.triggered{
+  border-color:rgba(45,125,210,0.4);
+  background:rgba(45,125,210,0.07);
+  box-shadow:0 0 12px rgba(45,125,210,0.12);
+}
+.ocr-layer-label{font-size:11px;color:var(--text-muted);margin-bottom:3px;letter-spacing:.02em}
+.ocr-plate{
+  font-size:16px;font-weight:600;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:2.5px;
+  color:var(--text);
+}
+.final-plate{
+  font-size:24px;font-weight:700;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:4px;
+  padding:10px 16px;
+  background:var(--bg-card2);
+  border:1px solid rgba(45,125,210,0.30);
+  border-radius:var(--radius-sm);
+  display:inline-block;
+  margin-top:8px;
+  color:var(--blue-bright);
+  box-shadow:0 0 20px rgba(45,125,210,0.12);
+  animation:count-up .3s ease both;
+}
+
+/* ── EVIDENCE TABLE ── */
+.ev-table{width:100%;font-size:13px;border-collapse:collapse}
+.ev-table tr{border-bottom:1px solid var(--border)}
+.ev-table tr:last-child{border-bottom:none}
+.ev-table tr:hover td{background:rgba(255,255,255,0.01)}
+.ev-table td{padding:9px 0}
+.ev-key{color:var(--text-muted);width:45%;display:flex;align-items:center;gap:7px;font-size:12px}
+.ev-key i{font-size:14px;color:var(--blue-mid)}
+.ev-val{font-weight:600;text-align:right;color:var(--text)}
+
+/* ── SUMMARY STRIP ── */
+.summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.ss-card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px;
+  text-align:center;
+  position:relative;overflow:hidden;
+  transition:var(--transition);
+}
+.ss-card::after{
+  content:'';position:absolute;
+  bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--blue-mid));
+  opacity:.6;
+}
+.ss-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow-glow-blue)}
+.ss-val{
+  font-size:24px;font-weight:700;
+  background:linear-gradient(135deg,var(--blue-bright),var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:-1px;
+  animation:count-up .4s ease both;
+}
+.ss-lab{font-size:10px;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+
+/* ── CHART ── */
+.chart-wrap{position:relative;width:100%;height:180px}
+
+/* ── HEATMAP ── */
+.sep{height:1px;background:var(--border);margin:12px 0}
+.heatmap-wrap{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.hmap-row{display:flex;align-items:center;gap:4px}
+.hmap-day{font-size:10px;color:var(--text-muted);width:26px;text-align:right;flex-shrink:0;font-weight:500}
+.hmap-cell{
+  flex:1;height:22px;border-radius:4px;
+  transition:transform .1s,opacity .1s;
+  cursor:pointer;
+}
+.hmap-cell:hover{transform:scale(1.15);opacity:.9}
+.hmap-hours{display:flex;gap:4px;padding-left:30px;margin-bottom:4px}
+.hmap-hours span{flex:1;font-size:10px;color:var(--text-muted);text-align:center;font-weight:500}
+
+/* ── CALIBRATION ── */
+.calib-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;
+  border-bottom:1px solid var(--border);
+  transition:var(--transition);
+  animation:slide-up .2s ease both;
+}
+.calib-item:hover{background:rgba(255,255,255,0.01)}
+.calib-item:last-child{border-bottom:none}
+.calib-left i{font-size:15px;color:var(--blue-mid);margin-right:9px;vertical-align:-2px}
+.calib-name{font-size:13px;font-weight:600;color:var(--text);display:inline}
+.calib-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+/* ── PREPROC CHIPS ── */
+#q-preproc{display:flex;flex-wrap:wrap;gap:5px}
+
+/* ── SCAN ANIMATION for OCR section ── */
+.scan-wrap{
+  position:relative;
+  overflow:hidden;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background:var(--bg-card2);
+  height:4px;margin-bottom:10px;
+}
+.scan-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--blue),var(--blue-mid),var(--blue-bright));
+  border-radius:2px;
+  width:0%;
+  transition:width 1s ease;
+}
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">VioLens — AI traffic violation detection dashboard</h2>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/webfont/tabler-icons.min.css"/>
+
+<div class="shell">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.5 3.5 10.7 8 12 4.5-1.3 8-6.5 8-12V6L12 2z"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">VioLens</div>
+        <div class="brand-sub">AI Traffic Enforcement · Lucknow</div>
+      </div>
+    </div>
+
+    <div class="cam-row">
+      <span class="cam-pill"><i class="ti ti-camera" style="font-size:12px"></i>CAM-07 · Hazratganj</span>
+      <span class="cam-pill"><i class="ti ti-camera" style="font-size:12px"></i>CAM-12 · Alambagh</span>
+      <span class="cam-pill"><i class="ti ti-camera" style="font-size:12px"></i>CAM-03 · Kaiserbagh</span>
+      <span class="live-badge"><span class="live-dot"></span>34 LIVE</span>
+    </div>
+
+    <div class="topbar-stats">
+      <div class="stat-pill">
+        <div class="stat-pill-val">1,247</div>
+        <div class="stat-pill-lab">Violations today</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-val" style="color:var(--green)">87%</div>
+        <div class="stat-pill-lab">Auto-issued</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav" role="tablist">
+    <button class="nav-btn on" onclick="tab(this,'pipeline')" role="tab"><i class="ti ti-cpu"></i>Pipeline</button>
+    <button class="nav-btn" onclick="tab(this,'violations')" role="tab"><i class="ti ti-alert-triangle"></i>Violations</button>
+    <button class="nav-btn" onclick="tab(this,'ocr')" role="tab"><i class="ti ti-scan"></i>OCR</button>
+    <button class="nav-btn" onclick="tab(this,'evidence')" role="tab"><i class="ti ti-file-description"></i>Evidence</button>
+    <button class="nav-btn" onclick="tab(this,'analytics')" role="tab"><i class="ti ti-chart-bar"></i>Analytics</button>
+    <button class="nav-btn" onclick="tab(this,'calibration')" role="tab"><i class="ti ti-adjustments-horizontal"></i>Calibration</button>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- PIPELINE -->
+    <div class="panel on" id="p-pipeline">
+      <div class="scene-bar">
+        <select id="scene" onchange="run()">
+          <option value="clear">Clear day — Hazratganj intersection</option>
+          <option value="night">Night / low-light — Alambagh flyover</option>
+          <option value="fog">Fog / haze — Gomti Nagar ring road</option>
+          <option value="rain">Rain + motion blur — Chowk crossing</option>
+          <option value="dense">Dense traffic — Kaiserbagh junction</option>
+        </select>
+        <button class="run-btn" onclick="run()"><i class="ti ti-player-play" style="font-size:14px"></i>Run pipeline</button>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <div class="card-title"><i class="ti ti-activity"></i>Frame quality</div>
+            <div class="qual-row">
+              <div class="qual-cell"><div class="qual-cell-lab">BRISQUE</div><div class="qual-cell-val metric-accent" id="q-brisque">—</div></div>
+              <div class="qual-cell"><div class="qual-cell-lab">Zone threshold</div><div class="qual-cell-val" id="q-thresh">—</div></div>
+              <div class="qual-cell"><div class="qual-cell-lab">Quality</div><div id="q-flag" style="margin-top:4px">—</div></div>
+              <div class="qual-cell"><div class="qual-cell-lab">Gate time</div><div class="qual-cell-val" id="q-gate">—</div></div>
+            </div>
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.05em;font-weight:600">Enhancement stages triggered</div>
+            <div id="q-preproc"></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="card" style="text-align:center;padding:12px 20px;min-width:130px">
+            <div class="metric-lab" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em">Total latency</div>
+            <div class="metric-val metric-accent" id="tot-lat" style="margin-top:4px">—</div>
+          </div>
+          <div class="card" style="text-align:center;padding:12px 20px">
+            <div class="metric-lab" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em">Violations found</div>
+            <div class="metric-val" id="tot-vio" style="color:var(--red);margin-top:4px">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="ti ti-git-branch"></i>7-stage pipeline</div>
+        <div class="stage-list" id="stage-list"></div>
+      </div>
+    </div>
+
+    <!-- VIOLATIONS -->
+    <div class="panel" id="p-violations">
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-title"><i class="ti ti-alert-triangle"></i>Confidence — all 7 types</div>
+        <div class="vio-grid" id="vio-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-info-circle"></i>Scene context</div>
+        <p id="vio-ctx" style="font-size:13px;line-height:1.8;color:var(--text-muted)">Run a scene to see context.</p>
+      </div>
+    </div>
+
+    <!-- OCR -->
+    <div class="panel" id="p-ocr">
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-title"><i class="ti ti-scan"></i>4-layer OCR pipeline</div>
+        <div id="ocr-layers"></div>
+        <div class="sep"></div>
+        <div style="font-size:10px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Final validated plate</div>
+        <div class="final-plate" id="ocr-final">—</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-car"></i>Plate metadata</div>
+        <div id="ocr-meta"></div>
+      </div>
+    </div>
+
+    <!-- EVIDENCE -->
+    <div class="panel" id="p-evidence">
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-title"><i class="ti ti-file-description"></i>Evidence record</div>
+        <table class="ev-table" id="ev-table"><tr><td colspan="2" style="color:var(--text-muted);font-size:13px;padding:8px 0">Run a scene first.</td></tr></table>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="run-btn ghost" onclick="sendPrompt('Show me how the PDF challan looks for this violation record')"><i class="ti ti-external-link" style="font-size:13px"></i>Preview challan</button>
+        <button class="run-btn ghost" onclick="sendPrompt('Explain the auto-challan vs manual review confidence threshold logic')"><i class="ti ti-brain" style="font-size:13px"></i>Confidence logic</button>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="panel" id="p-analytics">
+      <div class="summary-strip">
+        <div class="ss-card"><div class="ss-val">1,247</div><div class="ss-lab">Violations today</div></div>
+        <div class="ss-card"><div class="ss-val">1,089</div><div class="ss-lab">Auto-challans</div></div>
+        <div class="ss-card"><div class="ss-val">158</div><div class="ss-lab">Manual review</div></div>
+        <div class="ss-card"><div class="ss-val">34</div><div class="ss-lab">Cameras active</div></div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <div class="card-title"><i class="ti ti-chart-bar"></i>Violations by type — today</div>
+            <div class="chart-wrap"><canvas id="bar-chart" role="img" aria-label="Bar chart of today's violations by type"></canvas></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-layout-grid"></i>Hourly heatmap — last 7 days</div>
+        <div class="hmap-hours" id="hmap-hours"></div>
+        <div class="heatmap-wrap" id="heatmap"></div>
+      </div>
+    </div>
+
+    <!-- CALIBRATION -->
+    <div class="panel" id="p-calibration">
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-title"><i class="ti ti-adjustments-horizontal"></i>Auto-calibration</div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;line-height:1.7">YOLOv8-seg detects lane markings, stop lines, and zones from a reference frame. Confirm the proposal in under 30 seconds.</p>
+        <div id="calib-list"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button class="run-btn" onclick="runCalib()"><i class="ti ti-refresh" style="font-size:13px"></i>Auto-detect</button>
+          <button class="run-btn ghost" onclick="sendPrompt('How does calibration template inheritance work for cameras with similar geometry?')"><i class="ti ti-copy" style="font-size:13px"></i>Template inheritance</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-map-pin"></i>Camera fleet — Lucknow</div>
+        <div id="fleet-list"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const SC={
+  clear:{brisque:22,thresh:40,qual:'HIGH',gate:38,pre:[],lat:320,
+    vios:{helmet:{c:.92,flag:true},seatbelt:{c:.18,flag:false},triple:{c:.11,flag:false},wrongside:{c:.06,flag:false},stopline:{c:.88,flag:true},redlight:{c:.14,flag:false},parking:{c:.09,flag:false}},
+    plate:{raw:'UP32AZ4412',e:.91,a:.88,sr:false,final:'UP32AZ4412',ok:true,px:'82×28'},
+    ctx:'Clear daytime frame. BRISQUE 22 — well below zone threshold, no enhancement. YOLOv8s detected 14 vehicles, 3 two-wheelers. Helmet non-compliance (0.92) and stop-line violation (0.88) auto-flagged.',
+    stages:[38,42,0,210,180,55,30]},
+  night:{brisque:68,thresh:40,qual:'LOW',gate:47,pre:['Low light → CLAHE (~30ms)'],lat:1480,
+    vios:{helmet:{c:.74,flag:false},seatbelt:{c:.11,flag:false},triple:{c:.61,flag:false},wrongside:{c:.08,flag:false},stopline:{c:.31,flag:false},redlight:{c:.89,flag:true},parking:{c:.12,flag:false}},
+    plate:{raw:'UP32??7821',e:.44,a:.51,sr:true,srResult:'UP32CK7821',final:'UP32CK7821',ok:true,px:'44×16'},
+    ctx:'Night frame. BRISQUE 68 exceeded zone threshold — CLAHE triggered on L-channel. Red-light violation detected at 0.89. Plate crop small, ESRGAN SR triggered; OCR recovered from 0.44 to 0.83.',
+    stages:[47,32,30,290,210,58,32]},
+  fog:{brisque:61,thresh:40,qual:'LOW',gate:44,pre:['Fog/haze → fast-DCP (~80ms)'],lat:1650,
+    vios:{helmet:{c:.81,flag:true},seatbelt:{c:.09,flag:false},triple:{c:.14,flag:false},wrongside:{c:.07,flag:false},stopline:{c:.22,flag:false},redlight:{c:.19,flag:false},parking:{c:.77,flag:true}},
+    plate:{raw:'UP33BK??91',e:.38,a:.42,sr:true,srResult:'UP33BK5591',final:'UP33BK5591',ok:true,px:'38×14'},
+    ctx:'Foggy frame. DCP score confirmed haze — fast-DCP triggered. Helmet (0.81) and illegal parking (0.77) detected. Heavy fog degraded plate — ESRGAN SR + confusion correction resolved BK??91 → BK5591.',
+    stages:[44,35,80,310,220,60,33]},
+  rain:{brisque:74,thresh:40,qual:'LOW',gate:49,pre:['Rain + blur → Wiener (~40ms)','Haze → fast-DCP (~80ms)'],lat:1820,
+    vios:{helmet:{c:.69,flag:false},seatbelt:{c:.08,flag:false},triple:{c:.88,flag:true},wrongside:{c:.11,flag:false},stopline:{c:.71,flag:false},redlight:{c:.44,flag:false},parking:{c:.06,flag:false}},
+    plate:{raw:'UP32??8??4',e:.28,a:.31,sr:true,srResult:'UP32MN8994',final:'UP32MN8994',ok:true,px:'31×12'},
+    ctx:'Rain + motion blur. Wiener deconvolution + fast-DCP both triggered. Triple riding detected at 0.88. Plate heavily degraded — ESRGAN SR + confusion matrix correction (5/S, 9/4 resolved by regex).',
+    stages:[49,38,120,340,235,61,34]},
+  dense:{brisque:29,thresh:40,qual:'MED',gate:41,pre:['Dense scene → tiled WBF'],lat:680,
+    vios:{helmet:{c:.87,flag:true},seatbelt:{c:.12,flag:false},triple:{c:.91,flag:true},wrongside:{c:.83,flag:true},stopline:{c:.86,flag:true},redlight:{c:.77,flag:false},parking:{c:.13,flag:false}},
+    plate:{raw:'UP32GH1104',e:.79,a:.82,sr:false,final:'UP32GH1104',ok:true,px:'71×24'},
+    ctx:'Dense, clear frame. No preprocessing. Tiled WBF + ByteTrack IDs for 22 vehicles. 4 simultaneous violations. Wrong-side: optical flow from frame N+1 showed 94° deviation from calibrated lane direction.',
+    stages:[41,40,0,380,260,62,35]}
+};
+const VN={helmet:'Helmet',seatbelt:'Seatbelt',triple:'Triple riding',wrongside:'Wrong-side',stopline:'Stop-line',redlight:'Red-light',parking:'Parking'};
+const VG={helmet:.80,seatbelt:.80,triple:.85,wrongside:.80,stopline:.85,redlight:.85,parking:.75};
+const SN=['Input ingestion','Adaptive quality gate','Conditional preprocess','YOLOv8s detection','Classification + OCR','Evidence generation','Dashboard update'];
+const ST=['FastAPI endpoint','BRISQUE + DCP + Laplacian','CLAHE / DCP / Wiener / WBF','Fine-tuned IDD + COCO','EfficientNet-B4 + layered OCR','MinIO + PostgreSQL','React + Recharts'];
+
+let cur=null;
+
+function tab(el,id){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('p-'+id).classList.add('on');
+  if(id==='analytics')buildCharts();
+}
+
+function run(){
+  const k=document.getElementById('scene').value;
+  const s=SC[k]; cur={s,k};
+  const qc={'HIGH':'chip-green','LOW':'chip-red','MED':'chip-amber'};
+  document.getElementById('q-brisque').textContent=s.brisque;
+  document.getElementById('q-thresh').textContent=s.thresh;
+  document.getElementById('q-flag').innerHTML=`<span class="chip ${qc[s.qual]}">${s.qual}</span>`;
+  document.getElementById('q-gate').textContent=s.gate+'ms';
+  document.getElementById('q-preproc').innerHTML=s.pre.length
+    ?s.pre.map(p=>`<span class="chip chip-amber" style="margin-right:5px;margin-bottom:5px">${p}</span>`).join('')
+    :'<span class="chip chip-green"><i class="ti ti-check" style="font-size:11px"></i> No enhancement — HIGH quality</span>';
+  const flags=Object.values(s.vios).filter(v=>v.flag).length;
+  document.getElementById('tot-lat').textContent=s.lat+'ms';
+  document.getElementById('tot-vio').textContent=flags;
+
+  const sl=document.getElementById('stage-list');sl.innerHTML='';
+  SN.forEach((n,i)=>{
+    const t=s.stages[i],skip=t===0;
+    const d=document.createElement('div');
+    d.className='stage';
+    d.style.animationDelay=`${i*40}ms`;
+    d.innerHTML=`<div class="stage-num ${skip?'sn-skip':'sn-done'}">${i+1}</div>
+      <div class="stage-body">
+        <div class="stage-name">${n}</div>
+        <div class="stage-tech">${ST[i]}</div>
+        ${!skip?`<div class="stage-bar"><div class="stage-fill" style="width:${Math.min(100,Math.round(t/4))}%;animation-delay:${i*60+100}ms"></div></div>`:''}
+      </div>
+      <div class="stage-ms">${skip?'<span class="chip chip-gray">skipped</span>':t+'ms'}</div>`;
+    sl.appendChild(d);
+  });
+  renderVio(s);renderOCR(s,k);renderEv(s,k);
+}
+
+function renderVio(s){
+  const g=document.getElementById('vio-grid');g.innerHTML='';
+  Object.entries(s.vios).forEach(([k,v],idx)=>{
+    const p=Math.round(v.c*100),gate=Math.round(VG[k]*100);
+    const col=v.flag?'#EF4444':(v.c>=VG[k]?'#F59E0B':'#3D5070');
+    const fc=v.flag?'chip-red':(v.c>=VG[k]?'chip-amber':'chip-gray');
+    const fl=v.flag?'VIOLATION':(v.c>=VG[k]?'borderline':'clear');
+    const el=document.createElement('div');
+    el.className='vio-item'+(v.flag?' flagged':'');
+    el.style.animationDelay=`${idx*40}ms`;
+    el.innerHTML=`<div class="vio-header"><span class="vio-name">${VN[k]}</span><span class="chip ${fc}">${fl}</span></div>
+      <div class="conf-track"><div class="conf-fill" style="width:${p}%;background:${col};animation-delay:${idx*50+100}ms"></div></div>
+      <div class="conf-meta"><span class="conf-pct">${p}% confidence</span><span class="conf-pct">gate ${gate}%</span></div>`;
+    g.appendChild(el);
+  });
+  document.getElementById('vio-ctx').textContent=s.ctx;
+}
+
+function renderOCR(s,k){
+  const p=s.plate,ol=document.getElementById('ocr-layers');ol.innerHTML='';
+  function row(label,plate,conf,triggered,delay){
+    const pct=Math.round(conf*100);
+    const fc=conf>=.70?'chip-green':conf>=.45?'chip-amber':'chip-red';
+    const el=document.createElement('div');
+    el.className='ocr-layer-card'+(triggered?' triggered':'');
+    el.style.animationDelay=delay+'ms';
+    el.innerHTML=`<div><div class="ocr-layer-label">${label}</div><div class="ocr-plate">${plate}</div></div>
+      <span class="chip ${fc}">${pct}%</span>`;
+    ol.appendChild(el);
+  }
+  row('Layer 1 — EasyOCR',p.raw,p.e,false,0);
+  row('Layer 1 — OpenALPR (parallel)',p.raw,p.a,false,60);
+  if(p.sr){
+    const el=document.createElement('div');el.className='ocr-layer-card triggered';el.style.animationDelay='120ms';
+    el.innerHTML=`<div><div class="ocr-layer-label" style="color:var(--blue-mid)">Layer 2 — ESRGAN SR triggered (confidence &lt; 0.70)</div><div style="font-size:12px;color:var(--blue-mid)">Plate crop upscaled → OCR re-run</div></div><i class="ti ti-zoom-in" style="color:var(--blue-mid)"></i>`;
+    ol.appendChild(el);
+    row('Layer 2 — OCR on SR crop',p.srResult,Math.min(.95,Math.max(p.e,p.a)+.35),false,180);
+  }
+  const hasCC=p.raw.includes('?');
+  const cc=document.createElement('div');cc.className='ocr-layer-card';cc.style.animationDelay='240ms';
+  cc.innerHTML=`<div><div class="ocr-layer-label">Layer 3 — Confusion correction</div><div style="font-size:12px;color:var(--text-muted)">${hasCC?'Ambiguous chars resolved via Indian plate format (0/O, 1/I, 8/B, 5/S)':'No ambiguous characters'}</div></div><span class="chip ${hasCC?'chip-amber':'chip-green'}">${hasCC?'applied':'clean'}</span>`;
+  ol.appendChild(cc);
+  const rv=document.createElement('div');rv.className='ocr-layer-card';rv.style.animationDelay='300ms';
+  rv.innerHTML=`<div><div class="ocr-layer-label">Layer 4 — Regex validation</div><div style="font-size:12px;color:var(--text-muted)">[State 2] [Dist 2] [Series 2] [Num 4]</div></div><span class="chip ${p.ok?'chip-green':'chip-red'}">${p.ok?'valid':'invalid'}</span>`;
+  ol.appendChild(rv);
+  document.getElementById('ocr-final').textContent=p.final;
+  const STATES={UP:'Uttar Pradesh',MH:'Maharashtra',DL:'Delhi',KA:'Karnataka'};
+  const state=STATES[p.final.slice(0,2)]||p.final.slice(0,2);
+  document.getElementById('ocr-meta').innerHTML=`
+    <table class="ev-table">
+      <tr><td><div class="ev-key"><i class="ti ti-dimensions"></i>Crop size</div></td><td class="ev-val">${p.px} px</td></tr>
+      <tr><td><div class="ev-key"><i class="ti ti-zoom-in"></i>ESRGAN SR</div></td><td class="ev-val">${p.sr?'Applied':'Not needed'}</td></tr>
+      <tr><td><div class="ev-key"><i class="ti ti-percentage"></i>Best raw confidence</div></td><td class="ev-val">${Math.round(Math.max(p.e,p.a)*100)}%</td></tr>
+      <tr><td><div class="ev-key"><i class="ti ti-map-pin"></i>State</div></td><td class="ev-val">${state}</td></tr>
+      <tr><td><div class="ev-key"><i class="ti ti-user-check"></i>Disposition</div></td><td class="ev-val"><span class="chip ${p.ok?'chip-green':'chip-amber'}">${p.ok?'Auto-issued':'Manual review'}</span></td></tr>
+    </table>`;
+}
+
+function renderEv(s,k){
+  const flags=Object.entries(s.vios).filter(([,v])=>v.flag).map(([key])=>VN[key]);
+  const cams={clear:'CAM-07 Hazratganj',night:'CAM-12 Alambagh',fog:'CAM-22 Gomti Nagar',rain:'CAM-19 Chowk',dense:'CAM-03 Kaiserbagh'};
+  const gps={clear:'26.8467°N 80.9462°E',night:'26.8031°N 80.9284°E',fog:'26.8553°N 80.9949°E',rain:'26.8589°N 80.9105°E',dense:'26.8524°N 80.9406°E'};
+  const low=flags.length?Math.min(...flags.map(f=>{const ky=Object.entries(VN).find(([,v])=>v===f)?.[0];return s.vios[ky]?.c??1})):0;
+  const auto=low>=.80&&s.qual!=='LOW';
+  const now=new Date().toISOString().replace('T',' ').slice(0,19)+' IST';
+  document.getElementById('ev-table').innerHTML=`
+    <tr><td><div class="ev-key"><i class="ti ti-clock"></i>Timestamp</div></td><td class="ev-val">${now}</td></tr>
+    <tr><td><div class="ev-key"><i class="ti ti-camera"></i>Camera</div></td><td class="ev-val">${cams[k]}</td></tr>
+    <tr><td><div class="ev-key"><i class="ti ti-map-pin"></i>GPS</div></td><td class="ev-val">${gps[k]}</td></tr>
+    <tr><td><div class="ev-key"><i class="ti ti-car"></i>Plate</div></td><td class="ev-val" style="font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;color:var(--blue-bright)">${s.plate.final}</td></tr>
+    <tr><td><div class="ev-key"><i class="ti ti-alert-triangle"></i>Violations</div></td><td class="ev-val">${flags.length?flags.map(f=>`<span class="chip chip-red" style="margin-left:3px">${f}</span>`).join(''):'<span class="chip chip-green">None</span>'}</td></tr>
+    <tr><td><div class="ev-key"><i class="ti ti-activity"></i>Quality</div></td><td class="ev-val">${s.qual} (BRISQUE ${s.brisque})</td></tr>
+    <tr><td><div class="ev-key"><i class="ti ti-clock-play"></i>Latency</div></td><td class="ev-val">${s.lat}ms</td></tr>
+    <tr><td><div class="ev-key"><i class="ti ti-send"></i>Disposition</div></td><td class="ev-val"><span class="chip ${auto?'chip-green':'chip-amber'}">${auto?'Auto-challan issued':'Manual review'}</span></td></tr>`;
+}
+
+let chartsBuilt=false;
+function buildCharts(){
+  if(chartsBuilt)return;chartsBuilt=true;
+  new Chart(document.getElementById('bar-chart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['Helmet','Seatbelt','Triple riding','Wrong-side','Stop-line','Red-light','Parking'],
+      datasets:[{
+        data:[412,88,203,67,189,156,132],
+        backgroundColor:['rgba(45,125,210,0.85)','rgba(74,158,232,0.75)','rgba(96,179,255,0.75)','rgba(45,125,210,0.65)','rgba(168,85,247,0.80)','rgba(239,68,68,0.80)','rgba(245,158,11,0.80)'],
+        borderColor:['#2D7DD2','#4A9EE8','#60B3FF','#2D7DD2','#A855F7','#EF4444','#F59E0B'],
+        borderWidth:1,
+        borderRadius:6,
+        borderSkipped:false
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#161E2E',borderColor:'#1F2D45',borderWidth:1,titleColor:'#E2E8F0',bodyColor:'#6B7E99',padding:10}},
+      scales:{
+        y:{beginAtZero:true,grid:{color:'rgba(31,45,69,0.8)'},ticks:{color:'#6B7E99',font:{size:11}},border:{color:'transparent'}},
+        x:{grid:{display:false},ticks:{color:'#6B7E99',font:{size:11},maxRotation:30},border:{color:'transparent'}}
+      }
+    }
+  });
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const hrs=['6am','9am','12pm','3pm','6pm','9pm'];
+  const hw=document.getElementById('hmap-hours');
+  hrs.forEach(h=>{const s=document.createElement('span');s.textContent=h;hw.appendChild(s)});
+  const hm=document.getElementById('heatmap');
+  days.forEach(d=>{
+    const row=document.createElement('div');row.className='hmap-row';
+    const lab=document.createElement('div');lab.className='hmap-day';lab.textContent=d;row.appendChild(lab);
+    hrs.forEach(()=>{
+      const v=Math.floor(Math.random()*120+10);
+      const a=(v/130*.70+.08).toFixed(2);
+      const c=document.createElement('div');c.className='hmap-cell';
+      c.style.background=`rgba(45,125,210,${a})`;
+      c.title=`${v} violations`;
+      row.appendChild(c);
+    });
+    hm.appendChild(row);
+  });
+}
+
+function runCalib(){
+  const items=[
+    {icon:'ti-road',name:'Lane boundaries',sub:'3 lanes detected via YOLOv8-seg',status:'chip-green',label:'Auto-detected'},
+    {icon:'ti-line',name:'Stop-line position',sub:'y=412px from top of frame',status:'chip-green',label:'Auto-detected'},
+    {icon:'ti-border-none',name:'No-parking zone',sub:'Boundary proposed from reference',status:'chip-amber',label:'Confirm?'},
+    {icon:'ti-arrow-up',name:'Lane direction',sub:'Northbound — calibrated via GPS metadata',status:'chip-green',label:'Confirmed'},
+    {icon:'ti-math-function',name:'Homography matrix',sub:'Computed from tilt + GPS + height',status:'chip-green',label:'Applied'},
+  ];
+  const cl=document.getElementById('calib-list');cl.innerHTML='';
+  items.forEach((it,idx)=>{
+    const el=document.createElement('div');el.className='calib-item';
+    el.style.animationDelay=`${idx*60}ms`;
+    el.innerHTML=`<div class="calib-left"><i class="ti ${it.icon}"></i><span class="calib-name">${it.name}</span><div class="calib-sub" style="padding-left:24px">${it.sub}</div></div>
+      <span class="chip ${it.status}">${it.label}</span>`;
+    cl.appendChild(el);
+  });
+}
+
+const fleet=[
+  {cam:'CAM-07 Hazratganj',s:'chip-green',l:'Calibrated'},
+  {cam:'CAM-12 Alambagh flyover',s:'chip-green',l:'Calibrated'},
+  {cam:'CAM-03 Kaiserbagh junction',s:'chip-amber',l:'Pending confirm'},
+  {cam:'CAM-19 Chowk crossing',s:'chip-gray',l:'Uncalibrated'},
+  {cam:'CAM-22 Gomti Nagar ring road',s:'chip-green',l:'Template inherited'},
+];
+const fl=document.getElementById('fleet-list');
+fleet.forEach((f,idx)=>{
+  const el=document.createElement('div');el.className='calib-item';
+  el.style.animationDelay=`${idx*50}ms`;
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:9px"><i class="ti ti-camera" style="font-size:15px;color:var(--blue-mid)"></i><span style="font-size:13px;font-weight:500">${f.cam}</span></div><span class="chip ${f.s}">${f.l}</span>`;
+  fl.appendChild(el);
+});
+
+document.getElementById('calib-list').innerHTML='<p style="font-size:13px;color:var(--text-muted);padding:8px 0">Click Auto-detect to run YOLOv8-seg on the reference frame.</p>';
+run();
+</script>
